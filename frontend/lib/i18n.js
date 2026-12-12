@@ -1,0 +1,181 @@
+"use client";
+import { createContext, useContext, useEffect, useState } from "react";
+
+const dict = {
+  tr: {
+    appName: "Akıllı Lojistik & Finans",
+    navOps: "Operasyon", navFinance: "Finans", navInsight: "Analiz", navSystem: "Sistem",
+    heroTitle: "Sevkiyat, cari hesap ve kasa tek ekranda",
+    heroText: "Mersin limanından Suriye'ye uzanan koridorda her sevkiyatı, faturayı, ödemeyi ve krediyi birbirine bağlı yönetin; riskleri yapay zekâ ile erken görün.",
+    trust1: "Şifreli oturum", trust1d: "JWT + HttpOnly çerez", trust2: "Rol bazlı yetki", trust2d: "Yönetici · Muhasebe · İzleyici",
+    trust3: "Denetim kaydı", trust3d: "Her işlem iz bırakır",
+    welcome: "Tekrar hoş geldiniz", signInLead: "Devam etmek için hesabınızla giriş yapın.",
+    showPw: "Parolayı göster", hidePw: "Parolayı gizle", capsLock: "Caps Lock açık",
+    signingIn: "Giriş yapılıyor…", secureNote: "Bağlantınız korunur: 5 hatalı denemeden sonra hesap 15 dakika kilitlenir ve tüm girişler kayıt altına alınır.",
+    skip: "İçeriğe geç", menu: "Menü", close: "Kapat", prev: "Önceki", next: "Sonraki", records: "kayıt",
+    origin_: "Çıkış", sea: "Deniz", port: "Mersin", borderShort: "Sınır", syria: "Suriye", sortBy: "Sırala",
+    appSub: "Mersin → Suriye koridoru",
+    dashboard: "Gösterge Paneli", contacts: "Müşteri & Tedarikçiler", shipments: "Sevkiyatlar",
+    invoices: "Faturalar & Alacaklar", payments: "Ödemeler", cash: "Kasa", loans: "Krediler",
+    reports: "Raporlar", ai: "Yapay Zekâ Analizi", admin: "Kullanıcılar & Denetim",
+    login: "Giriş Yap", logout: "Çıkış", username: "Kullanıcı adı", password: "Parola",
+    loginTitle: "Platforma giriş", loginHint: "Demo hesapları README dosyasındadır.",
+    asOf: "Rapor tarihi", search: "Ara...", loading: "Yükleniyor...", save: "Kaydet", cancel: "Vazgeç",
+    new: "Yeni", details: "Detay", total: "Toplam", none: "Kayıt yok", export: "CSV indir",
+    totalInvoiced: "Toplam faturalanan", collected: "Tahsil edilen", openReceivables: "Açık alacak",
+    chaseReceivables: "Takip edilecek alacak", noChase: "Takip edilmeyen (güvenilir)", overdue: "Vadesi geçmiş",
+    grossMargin: "Brüt kâr", marginPct: "Kâr marjı", cashBalance: "Kasa bakiyesi", payables: "Tedarikçi borçları",
+    loansOutstanding: "Açık kredi", loansPastDue: "Vadesi geçen kredi", avgCashGap: "Ort. nakit bağlanma",
+    worstCashGap: "En kötü nakit bağlanma", days: "gün", inTransit: "Yolda", lossShipments: "Zarar eden sevkiyat",
+    clientsInCredit: "Müşteri avansları", overLimit: "Limit aşımı", unapplied: "Dağıtılmamış para",
+    monthlyFlow: "Aylık gelir, maliyet ve kâr", cashFlow: "Aylık nakit akışı", ageing: "Alacak yaşlandırma",
+    topClients: "En çok çalışılan müşteriler", marginByCity: "Varış şehrine göre kâr", costByStage: "Koridor aşamasına göre masraf",
+    revenue: "Gelir", cost: "Maliyet", margin: "Kâr", inflow: "Giriş", outflow: "Çıkış", net: "Net",
+    name: "Ad", type: "Tür", country: "Ülke", city: "Şehir", policy: "Tahsilat politikası", creditLimit: "Kredi limiti",
+    balance: "Bakiye", position: "Durum", invoiced: "Faturalanan", received: "Tahsil edilen", phone: "Telefon",
+    client: "Müşteri", vendor: "Tedarikçi", financier: "Finansör", ledger: "Cari hesap ekstresi",
+    date: "Tarih", entry: "İşlem", reference: "Referans", debit: "Borç", credit: "Alacak", runningBalance: "Bakiye",
+    shipment: "Sevkiyat", origin: "Çıkış ülkesi", destination: "Varış", stage: "Aşama", containers: "Konteyner",
+    weight: "Ağırlık (kg)", goods: "Mal", carrier: "Taşıyıcı", border: "Sınır kapısı", directCost: "Doğrudan maliyet",
+    financingFee: "Finansman ücreti", cashGap: "Nakit bağlanma", collectedFlag: "Tahsil edildi", stages: "Aşamalar",
+    advanceStage: "Aşama ilerlet", addExpense: "Masraf ekle", category: "Kategori", currency: "Para birimi",
+    amount: "Tutar", amountUsd: "Tutar (USD)", fx: "Kur", paid: "Ödenen", status: "Durum", dueDate: "Vade",
+    daysOverdue: "Gecikme (gün)", bucket: "Yaşlandırma", chaseList: "Takip listesi (güvenilir müşteriler hariç)",
+    newInvoice: "Yeni fatura", terms: "Vade (gün)", newPayment: "Yeni ödeme / tahsilat", kind: "Tür",
+    method: "Yöntem", note: "Not", party: "Taraf", allocated: "Dağıtılan", allocationResult: "Dağıtım sonucu (FIFO)",
+    byMethod: "Yönteme göre", byCurrency: "Para birimine göre", movements: "Kasa hareketleri",
+    principal: "Anapara", fee: "Ücret", totalDue: "Toplam borç", repaid: "Geri ödenen", outstanding: "Kalan",
+    pastDue: "Gecikme", newLoan: "Yeni kredi", gold: "Altın teminatlı", vendors: "Tedarikçi performansı",
+    currencyExposure: "Kur riski", financing: "Aylık finansman", paymentBehaviour: "Müşteri ödeme davranışı",
+    checks: "Tutarlılık kontrolleri", summary: "Finansal durum özeti", actions: "Önerilen aksiyonlar",
+    alerts: "Uyarılar", anomalies: "Olağandışı işlemler", forecast: "Nakit akışı tahmini", severity: "Önem",
+    reason: "Neden", score: "Skor", projectedIn: "Tahmini giriş", projectedOut: "Tahmini çıkış",
+    projectedBalance: "Tahmini bakiye", loansDue: "Vadesi gelen kredi", receivablesDue: "Vadesi gelen alacak",
+    method_: "Yöntem", users: "Kullanıcılar", auditLog: "Denetim kaydı", role: "Rol", active: "Aktif",
+    locked: "Kilitli", unlock: "Kilidi aç", action: "İşlem", user: "Kullanıcı", ip: "IP", result: "Sonuç",
+    newUser: "Yeni kullanıcı", fullName: "Ad soyad", readOnly: "Bu rol yalnızca görüntüleyebilir.",
+    changePassword: "Parola değiştir", currentPassword: "Mevcut parola", newPassword: "Yeni parola",
+    pwRule: "En az 10 karakter, büyük/küçük harf ve rakam", saved: "Kaydedildi", aiNote:
+      "Analizler sunucuda yerel olarak çalışır; finansal veriler hiçbir dış servise gönderilmez.",
+    forecastMethod: "Son 6 ayın doğrusal eğilimi (yumuşatılmış) + bilinen kredi vadeleri",
+    high: "Yüksek", medium: "Orta", low: "Düşük", yes: "Evet", no: "Hayır", all: "Tümü",
+  },
+  ar: {
+    appName: "منصة اللوجستيات والمالية الذكية",
+    navOps: "العمليات", navFinance: "المالية", navInsight: "التحليل", navSystem: "النظام",
+    heroTitle: "الشحنات والحسابات والصندوق في شاشة واحدة",
+    heroText: "أدِر كل شحنة وفاتورة ودفعة وقرض في ممر مرسين ← سوريا مترابطة معاً، واكتشف المخاطر مبكراً بالذكاء الاصطناعي.",
+    trust1: "جلسة مشفّرة", trust1d: "JWT + كوكي HttpOnly", trust2: "صلاحيات حسب الدور", trust2d: "مدير · محاسب · مشاهد",
+    trust3: "سجل تدقيق", trust3d: "كل عملية تترك أثراً",
+    welcome: "مرحباً بعودتك", signInLead: "سجّل الدخول بحسابك للمتابعة.",
+    showPw: "إظهار كلمة المرور", hidePw: "إخفاء كلمة المرور", capsLock: "زر Caps Lock مفعّل",
+    signingIn: "جارٍ تسجيل الدخول…", secureNote: "اتصالك محمي: يُقفل الحساب 15 دقيقة بعد 5 محاولات خاطئة، وكل عمليات الدخول مسجّلة.",
+    skip: "انتقل إلى المحتوى", menu: "القائمة", close: "إغلاق", prev: "السابق", next: "التالي", records: "سجل",
+    origin_: "المنشأ", sea: "البحر", port: "مرسين", borderShort: "المعبر", syria: "سوريا", sortBy: "ترتيب",
+    appSub: "ممر مرسين ← سوريا",
+    dashboard: "لوحة التحكم", contacts: "العملاء والموردون", shipments: "الشحنات",
+    invoices: "الفواتير والديون", payments: "الدفعات", cash: "الصندوق", loans: "القروض",
+    reports: "التقارير", ai: "تحليل الذكاء الاصطناعي", admin: "المستخدمون والتدقيق",
+    login: "تسجيل الدخول", logout: "خروج", username: "اسم المستخدم", password: "كلمة المرور",
+    loginTitle: "الدخول إلى المنصة", loginHint: "حسابات التجربة موجودة في ملف README.",
+    asOf: "تاريخ التقرير", search: "بحث...", loading: "جارٍ التحميل...", save: "حفظ", cancel: "إلغاء",
+    new: "جديد", details: "تفاصيل", total: "الإجمالي", none: "لا توجد سجلات", export: "تنزيل CSV",
+    totalInvoiced: "إجمالي الفواتير", collected: "المحصّل", openReceivables: "الديون المفتوحة",
+    chaseReceivables: "ديون تجب ملاحقتها", noChase: "ديون لا تُلاحق (موثوقون)", overdue: "متأخرة السداد",
+    grossMargin: "إجمالي الربح", marginPct: "هامش الربح", cashBalance: "رصيد الصندوق", payables: "مستحقات الموردين",
+    loansOutstanding: "قروض قائمة", loansPastDue: "قروض متأخرة", avgCashGap: "متوسط حجز السيولة",
+    worstCashGap: "أسوأ حجز للسيولة", days: "يوم", inTransit: "في الطريق", lossShipments: "شحنات خاسرة",
+    clientsInCredit: "أرصدة دائنة للعملاء", overLimit: "تجاوز الحد الائتماني", unapplied: "أموال غير موزّعة",
+    monthlyFlow: "الإيراد والتكلفة والربح شهرياً", cashFlow: "التدفق النقدي الشهري", ageing: "أعمار الديون",
+    topClients: "أكثر العملاء تعاملاً", marginByCity: "الربح حسب مدينة الوصول", costByStage: "المصاريف حسب مرحلة الممر",
+    revenue: "الإيراد", cost: "التكلفة", margin: "الربح", inflow: "داخل", outflow: "خارج", net: "الصافي",
+    name: "الاسم", type: "النوع", country: "الدولة", city: "المدينة", policy: "سياسة التحصيل", creditLimit: "الحد الائتماني",
+    balance: "الرصيد", position: "الوضع", invoiced: "المفوتر", received: "المحصّل", phone: "الهاتف",
+    client: "عميل", vendor: "مورد", financier: "ممول", ledger: "كشف الحساب",
+    date: "التاريخ", entry: "الحركة", reference: "المرجع", debit: "مدين", credit: "دائن", runningBalance: "الرصيد",
+    shipment: "الشحنة", origin: "بلد المنشأ", destination: "الوجهة", stage: "المرحلة", containers: "الحاويات",
+    weight: "الوزن (كغ)", goods: "البضاعة", carrier: "الناقل", border: "المعبر", directCost: "التكلفة المباشرة",
+    financingFee: "رسوم التمويل", cashGap: "حجز السيولة", collectedFlag: "تم التحصيل", stages: "المراحل",
+    advanceStage: "نقل لمرحلة تالية", addExpense: "إضافة مصروف", category: "الفئة", currency: "العملة",
+    amount: "المبلغ", amountUsd: "المبلغ (دولار)", fx: "سعر الصرف", paid: "المدفوع", status: "الحالة", dueDate: "الاستحقاق",
+    daysOverdue: "أيام التأخير", bucket: "عمر الدين", chaseList: "قائمة الملاحقة (بدون العملاء الموثوقين)",
+    newInvoice: "فاتورة جديدة", terms: "مدة السداد (يوم)", newPayment: "دفعة / تحصيل جديد", kind: "النوع",
+    method: "الطريقة", note: "ملاحظة", party: "الطرف", allocated: "الموزّع", allocationResult: "نتيجة التوزيع (FIFO)",
+    byMethod: "حسب الطريقة", byCurrency: "حسب العملة", movements: "حركة الصندوق",
+    principal: "أصل القرض", fee: "الرسوم", totalDue: "المستحق", repaid: "المسدد", outstanding: "المتبقي",
+    pastDue: "التأخير", newLoan: "قرض جديد", gold: "بضمان ذهب", vendors: "أداء الموردين",
+    currencyExposure: "مخاطر العملات", financing: "التمويل الشهري", paymentBehaviour: "سلوك دفع العملاء",
+    checks: "فحوصات التطابق", summary: "ملخص الوضع المالي", actions: "إجراءات مقترحة",
+    alerts: "التنبيهات", anomalies: "معاملات غير معتادة", forecast: "توقع التدفق النقدي", severity: "الخطورة",
+    reason: "السبب", score: "الدرجة", projectedIn: "الداخل المتوقع", projectedOut: "الخارج المتوقع",
+    projectedBalance: "الرصيد المتوقع", loansDue: "قروض مستحقة", receivablesDue: "ديون مستحقة",
+    method_: "الطريقة", users: "المستخدمون", auditLog: "سجل التدقيق", role: "الدور", active: "نشط",
+    locked: "مقفل", unlock: "فك القفل", action: "العملية", user: "المستخدم", ip: "IP", result: "النتيجة",
+    newUser: "مستخدم جديد", fullName: "الاسم الكامل", readOnly: "هذا الدور للعرض فقط.",
+    changePassword: "تغيير كلمة المرور", currentPassword: "كلمة المرور الحالية", newPassword: "كلمة المرور الجديدة",
+    pwRule: "10 أحرف على الأقل، حروف كبيرة وصغيرة وأرقام", saved: "تم الحفظ", aiNote:
+      "التحليلات تعمل محلياً على الخادم؛ لا تُرسل أي بيانات مالية إلى خدمات خارجية.",
+    forecastMethod: "اتجاه خطي لآخر 6 أشهر (مُنعَّم) + مواعيد استحقاق القروض المعروفة",
+    high: "عالية", medium: "متوسطة", low: "منخفضة", yes: "نعم", no: "لا", all: "الكل",
+  },
+};
+
+// İş değerlerinin (aşama, durum, tür...) çevirisi
+const values = {
+  tr: {
+    client: "Müşteri", vendor: "Tedarikçi", financier: "Finansör", standard: "Standart", relationship: "İlişki bazlı",
+    no_chase: "Takip yok", "Owes us": "Bize borçlu", "We owe / in credit": "Biz borçluyuz / avans", Settled: "Kapandı",
+    Open: "Açık", "Partially paid": "Kısmi ödendi", "Not due": "Vadesi gelmedi", "Not chased": "Takip edilmiyor",
+    at_origin: "Çıkışta", at_sea: "Denizde", at_mersin: "Mersin'de", customs_clearance: "Gümrükte",
+    crossing: "Sınır geçişi", delivered: "Teslim edildi", Invoice: "Fatura", "Vendor bill": "Tedarikçi faturası",
+    "Loan received": "Alınan kredi", "Payment received": "Tahsilat", "Payment made": "Ödeme",
+    client_receipt: "Müşteri tahsilatı", vendor_payment: "Tedarikçi ödemesi", loan_disbursement: "Kredi girişi",
+    loan_repayment: "Kredi geri ödemesi", in: "Giriş", out: "Çıkış", cash: "Nakit", "bank transfer": "Havale/EFT",
+    hawala: "Hawala", cheque: "Çek", gold: "Altın", "Fully applied": "Tamamen dağıtıldı", "Partly applied": "Kısmen dağıtıldı",
+    "Unapplied / on account": "Dağıtılmadı / avans", Loan: "Kredi", Repaid: "Ödendi", "Partly repaid": "Kısmen ödendi",
+    Outstanding: "Ödenmedi", overdue_invoice: "Geciken fatura", loan_past_due: "Vadesi geçen kredi",
+    loan_due_soon: "Vadesi yaklaşan kredi", over_credit_limit: "Kredi limiti aşıldı", shipment_stuck: "Takılı sevkiyat",
+    unapplied_money: "Dağıtılmamış tahsilat", expense_outlier: "Olağandışı masraf", payment_outlier: "Olağandışı ödeme",
+    possible_duplicate: "Olası mükerrer ödeme", large_cash_out: "Büyük nakit çıkışı", fx_deviation: "Kur sapması",
+    loss_shipment: "Zarar eden sevkiyat", admin: "Yönetici", accountant: "Muhasebeci", viewer: "İzleyici",
+    purchase: "Satın alma", expense: "Masraf", high: "Yüksek", medium: "Orta", low: "Düşük",
+  },
+  ar: {
+    client: "عميل", vendor: "مورد", financier: "ممول", standard: "عادي", relationship: "علاقة",
+    no_chase: "لا ملاحقة", "Owes us": "مدين لنا", "We owe / in credit": "دائن / له رصيد", Settled: "مسدد",
+    Open: "مفتوحة", "Partially paid": "مدفوعة جزئياً", "Not due": "غير مستحقة", "Not chased": "لا تُلاحق",
+    at_origin: "في المنشأ", at_sea: "في البحر", at_mersin: "في مرسين", customs_clearance: "في الجمارك",
+    crossing: "عبور الحدود", delivered: "تم التسليم", Invoice: "فاتورة", "Vendor bill": "فاتورة مورد",
+    "Loan received": "قرض مستلم", "Payment received": "دفعة واردة", "Payment made": "دفعة صادرة",
+    client_receipt: "تحصيل من عميل", vendor_payment: "دفع لمورد", loan_disbursement: "استلام قرض",
+    loan_repayment: "سداد قرض", in: "داخل", out: "خارج", cash: "نقداً", "bank transfer": "تحويل بنكي",
+    hawala: "حوالة", cheque: "شيك", gold: "ذهب", "Fully applied": "موزعة بالكامل", "Partly applied": "موزعة جزئياً",
+    "Unapplied / on account": "غير موزعة / رصيد", Loan: "قرض", Repaid: "مسدد", "Partly repaid": "مسدد جزئياً",
+    Outstanding: "غير مسدد", overdue_invoice: "فاتورة متأخرة", loan_past_due: "قرض متأخر",
+    loan_due_soon: "قرض يستحق قريباً", over_credit_limit: "تجاوز الحد الائتماني", shipment_stuck: "شحنة متوقفة",
+    unapplied_money: "أموال غير موزعة", expense_outlier: "مصروف غير معتاد", payment_outlier: "دفعة غير معتادة",
+    possible_duplicate: "دفعة مكررة محتملة", large_cash_out: "سحب نقدي كبير", fx_deviation: "انحراف سعر الصرف",
+    loss_shipment: "شحنة خاسرة", admin: "مدير", accountant: "محاسب", viewer: "مشاهد",
+    purchase: "مشتريات", expense: "مصروف", high: "عالية", medium: "متوسطة", low: "منخفضة",
+  },
+};
+
+const I18nCtx = createContext(null);
+
+export function I18nProvider({ children }) {
+  const [lang, setLang] = useState("tr");
+  useEffect(() => {
+    const saved = localStorage.getItem("lang");
+    if (saved === "ar" || saved === "tr") setLang(saved);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    localStorage.setItem("lang", lang);
+  }, [lang]);
+  const t = (k) => dict[lang][k] ?? dict.tr[k] ?? k;
+  const v = (val) => (val == null ? "" : values[lang][val] ?? val);
+  return <I18nCtx.Provider value={{ lang, setLang, t, v }}>{children}</I18nCtx.Provider>;
+}
+
+export const useI18n = () => useContext(I18nCtx);

@@ -1,0 +1,8 @@
+# gizli anahtar ve yerel veritabanı asla depoya eklenmez
+backend/.secret_key
+backend/*.db
+.env
+__pycache__/
+.pytest_cache/
+frontend/node_modules/
+frontend/.next/
